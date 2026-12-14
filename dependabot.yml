@@ -1,0 +1,130 @@
+version: 2
+updates:
+  # Docker updates
+  - package-ecosystem: "docker"
+    directory: "/docker/"
+    schedule:
+      interval: "daily"
+    ignore:
+      - dependency-name: "python"
+        versions: ["4.x"]  # Stick to Python 3.x
+    cooldown:
+      default-days: 3
+
+  # Production service images. Test images intentionally include vulnerable versions.
+  - package-ecosystem: "docker-compose"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    exclude-paths:
+      - "docker-compose.test*.yaml"
+    cooldown:
+      default-days: 3
+
+  # Go modules
+  - package-ecosystem: "gomod"
+    directory: "/docker/"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 3
+
+  # Go modules of the Wappalyzer wrapper used for web technology identification. Its wappalyzergo
+  # dependency carries the fingerprint database, so these bumps also refresh technology detection.
+  - package-ecosystem: "gomod"
+    directory: "/artemis/modules/utils/wappalyzer/"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 3
+
+  # Python packages in root
+  - package-ecosystem: "pip"
+    directory: "/"
+    exclude-paths:
+      - "docs/**"
+    schedule:
+      interval: "daily"
+    open-pull-requests-limit: 10
+    allow:
+      - dependency-name: "*"  # Allow all packages from requirements.txt
+    cooldown:
+      default-days: 3
+    groups:
+      minor-and-patch:
+        applies-to: version-updates
+        update-types:
+          - "patch"
+          - "minor"
+
+  # Python packages in /docs/
+  - package-ecosystem: "pip"
+    directory: "/docs/"
+    schedule:
+      interval: "daily"
+    open-pull-requests-limit: 10
+    allow:
+      - dependency-type: "direct"
+    cooldown:
+      default-days: 3
+    groups:
+      minor-and-patch:
+        applies-to: version-updates
+        update-types:
+          - "patch"
+          - "minor"
+
+
+  # Python packages in the slow pusher utility
+  - package-ecosystem: "pip"
+    directory: "/utils/slow_pusher/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 3
+    groups:
+      minor-and-patch:
+        applies-to: version-updates
+        update-types:
+          - "patch"
+          - "minor"
+
+  # Python packages of the test apps in test/data. These apps are vulnerable through their own code,
+  # not through framework versions, so keeping the frameworks updated doesn't weaken the tests
+  # (unlike the images in docker-compose.test*.yaml, which intentionally stay on vulnerable versions).
+  - package-ecosystem: "pip"
+    directories:
+      - "/test/data/dast_vuln_app/"
+      - "/test/data/orm_injection/"
+      - "/test/data/redirect_reflect_app/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 3
+    groups:
+      test-apps:
+        applies-to: version-updates
+        patterns:
+          - "*"
+
+  # Pre-commit hook revisions
+  - package-ecosystem: "pre-commit"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 3
+    groups:
+      minor-and-patch:
+        applies-to: version-updates
+        update-types:
+          - "patch"
+          - "minor"
+
+  # GitHub Actions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 3
