@@ -62,7 +62,12 @@ updates:
       interval: "daily"
     open-pull-requests-limit: 10
     allow:
-      - dependency-name: "*"  # Allow all packages from requirements.txt
+      - dependency-name: "sphinx*"
+      - dependency-name: "alabaster"
+      - dependency-name: "docutils"
+      - dependency-name: "imagesize"
+      - dependency-name: "roman-numerals"
+      - dependency-name: "snowballstemmer"
     cooldown:
       default-days: 3
     groups:
