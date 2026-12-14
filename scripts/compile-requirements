@@ -4,3 +4,31 @@ cd `dirname $0`/..
 
 pip-compile requirements.in -o requirements.txt
 pip-compile docs/requirements.in -o docs/requirements.txt
+
+python - <<'PY'
+from pathlib import Path
+
+from packaging.requirements import Requirement
+from packaging.utils import canonicalize_name
+
+
+def package_name(line: str) -> str | None:
+	stripped = line.strip()
+	if not stripped or stripped.startswith(("#", "-")):
+		return None
+	return canonicalize_name(Requirement(stripped).name)
+
+
+root_requirements = Path("requirements.txt")
+docs_requirements = Path("docs/requirements.txt")
+root_packages = {
+	name
+	for line in root_requirements.read_text(encoding="utf-8").splitlines()
+	if (name := package_name(line)) is not None
+}
+docs_lines = docs_requirements.read_text(encoding="utf-8").splitlines(keepends=True)
+docs_requirements.write_text(
+	"".join(line for line in docs_lines if package_name(line) not in root_packages),
+	encoding="utf-8",
+)
+PY
